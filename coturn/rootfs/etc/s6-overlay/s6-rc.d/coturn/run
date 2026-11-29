@@ -39,7 +39,38 @@ ARGS=(
   # Loopback peers are denied by default in modern coturn; --no-loopback-peers
   # was removed (unrecognized option aborts startup).
   --stale-nonce
+  # A camera view relays to one peer only: go2rtc on this appliance. Without
+  # these, anyone holding the relay password (every household member, and a
+  # former one: it is shared and long-lived) could open TCP or UDP connections
+  # through the relay to any host on the home network or the internet.
+  # RFC 6062 TCP relaying is never needed for WebRTC, and the quotas bound
+  # what one credential can hold open.
+  --no-tcp-relay
+  --user-quota=256
+  --total-quota=256
 )
+
+if [[ -n "$LISTENING_IP" && "$LISTENING_IP" != "null" ]]; then
+  # Deny every peer, then allow the appliance's own address (allowed wins).
+  ARGS+=(
+    --denied-peer-ip=0.0.0.0-255.255.255.255
+    --denied-peer-ip=::-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+    --allowed-peer-ip="$LISTENING_IP"
+  )
+else
+  # No address to allow: at least keep the relay off private networks.
+  bashio::log.warning "listening_ip is empty; denying private peer addresses only."
+  ARGS+=(
+    --denied-peer-ip=10.0.0.0-10.255.255.255
+    --denied-peer-ip=172.16.0.0-172.31.255.255
+    --denied-peer-ip=192.168.0.0-192.168.255.255
+    --denied-peer-ip=100.64.0.0-100.127.255.255
+    --denied-peer-ip=169.254.0.0-169.254.255.255
+    --denied-peer-ip=0.0.0.0-0.255.255.255
+    --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+    --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+  )
+fi
 
 # Coturn only exposes -v / -V (no real log-level). Alpine still emits some
 # DEBUG-tagged allocation lines at default verbosity.

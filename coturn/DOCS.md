@@ -22,6 +22,23 @@ Uses `host_network: true` so UDP relay ports work on the host.
 `boot=auto`/`manual`) based on the WebRTC panel's "Enable TURN relay" toggle. It is not
 meant to be started by hand in normal operation.
 
+## Who the relay reaches
+
+A camera view needs the relay to reach one peer: go2rtc on this appliance. Since
+1.1.6 Coturn refuses every other peer address:
+
+- With `listening_ip` set (the integration always sets it), every IPv4 and IPv6
+  peer is denied except `listening_ip` itself.
+- With `listening_ip` empty, private, link-local and carrier-grade NAT ranges are
+  denied and a warning is logged.
+- TCP relaying (RFC 6062) is off; WebRTC never uses it. Clients still reach Coturn
+  over UDP, TCP or TLS.
+- At most 256 allocations are open at once, for the user and in total.
+
+The credentials are one long-lived username and password shared by every device
+the integration hands them to, so the peer restriction is what keeps a leaked or
+former member's copy from using the relay to reach the home network.
+
 ## TURNS on 443
 
 Coturn itself only listens on 3478 and `tls_listening_port` (5349). TURNS-over-443 is
