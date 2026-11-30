@@ -14,7 +14,13 @@ set -euo pipefail
 SOURCE=/opt/finest/finest_app
 CONFIG=/homeassistant
 TARGET="${CONFIG}/custom_components/finest_app"
-HACS_STORE="${CONFIG}/.storage/hacs.repositories"
+# HACS keeps its repositories here; Home Assistant 2026.11 and newer ship it
+# built in as the Marketplace, which adopts that file into its own and then
+# removes it.
+HACS_STORES=(
+  "${CONFIG}/.storage/marketplace.repositories"
+  "${CONFIG}/.storage/hacs.repositories"
+)
 
 idle() {
   # Nothing more to do until the add-on is updated or restarted.
@@ -39,13 +45,21 @@ installed=""
 
 bashio::log.info "Finest integration in this add-on: ${bundled}; installed: ${installed:-none}"
 
-# HACS keeps its installed repositories in .storage; Finest's public repository
-# there (under its current or earlier name) means HACS updates it, so this
-# add-on must not.
-if [[ -n "${installed}" && -f "${HACS_STORE}" ]] \
-  && jq -e '.data // {} | to_entries[] | .value | select((.full_name // "" | ascii_downcase) as $n | ($n == "finest-home/integration" or $n == "finest-home/home-assistant") and (.installed // false))' \
-    "${HACS_STORE}" >/dev/null 2>&1; then
-  bashio::log.warning "HACS manages the Finest integration here, so this add-on leaves it alone. Remove it from HACS first if you want the add-on to keep it up to date."
+# HACS (or the Marketplace) keeps its installed repositories in .storage;
+# Finest's public repository there (under its current or earlier name) means
+# it updates Finest, so this add-on must not.
+hacs_manages_finest() {
+  local store
+  for store in "${HACS_STORES[@]}"; do
+    [[ -f "${store}" ]] || continue
+    jq -e '.data // {} | to_entries[] | .value | select((.full_name // "" | ascii_downcase) as $n | ($n == "finest-home/integration" or $n == "finest-home/home-assistant") and (.installed // false))' \
+      "${store}" >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
+if [[ -n "${installed}" ]] && hacs_manages_finest; then
+  bashio::log.warning "HACS (the Marketplace) manages the Finest integration here, so this add-on leaves it alone. Remove it there first if you want the add-on to keep it up to date."
   idle
 fi
 
