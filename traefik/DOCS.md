@@ -1,7 +1,7 @@
 # Traefik SSL proxy
 
 TLS reverse proxy for Home Assistant on Finest installations. It serves the certificate
-the Finest integration issues and keeps in `/share/finest/cert` — this add-on does no ACME and sends no
+the Finest integration issues and keeps in `/share/finest/cert`. This add-on does no ACME and sends no
 DNS (lego and its RFC2136 options were removed in 2.0.0). It also SNI-passthroughs
 TURNS-over-443 straight to the **Coturn** add-on, so a single host port 443 serves both
 HTTPS and TURN.
@@ -24,12 +24,12 @@ HTTPS and TURN.
 - Port 443 is a single Traefik entrypoint. An SNI matching `turn_domains` is passed
   through **encrypted, unterminated** straight to Coturn's TLS listener. Everything else
   is routed as normal HTTPS to Home Assistant.
-- The certificate always covers `domains` **and** `turn_domain` (when set) — the cert is
-  provisioned once and is independent of whether TURNS routing is currently enabled, so
+- The certificate always covers `domains` **and** `turn_domain` (when set). The cert is
+  provisioned once and does not depend on whether TURNS routing is currently enabled, so
   flipping the Coturn toggle never triggers a reissue.
 - Unlike the old nginx add-on's `ssl_reject_handshake`, an SNI that matches neither list
-  gets Traefik's default self-signed cert and a 404 rather than a refused handshake —
-  cosmetic difference, not a routing gap.
+  gets Traefik's default self-signed cert and a 404 instead of a refused handshake.
+  The difference is cosmetic; routing is the same.
 
 ## Behind another ingress (PROXY protocol)
 
@@ -41,10 +41,10 @@ passthrough:
 - Upstream (Traefik example): `tcp.services.<name>.loadBalancer.proxyProtocol.version: 2`
 - Here: add the upstream's IP to `proxy_protocol_trusted_ips`
 
-Order matters: set the option here **first** (accepting the header is
-signature-detected, so plain connections keep working), then enable sending
-on the upstream — an upstream sending PROXY protocol at an add-on that does
-not expect it breaks the TLS handshake. Headers from IPs not in the list are
+Set the option here **first** (accepting the header is signature-detected,
+so plain connections keep working), and only then enable sending on the
+upstream. An upstream sending PROXY protocol to an add-on that does not
+expect it breaks the TLS handshake. Headers from IPs not in the list are
 ignored, so nothing else can spoof a client address. The Coturn TURNS
 passthrough is unaffected: the header is consumed on the entrypoint and never
 forwarded to Coturn.
@@ -57,8 +57,8 @@ renewal) and writes `fullchain.pem`/`privkey.pem` to `/share/finest/cert`, becau
 is read-only inside Home Assistant. `nestfi-tls-config` copies them into `/ssl` as
 `certfile`/`keyfile` (key first, for Coturn) and inline into
 `/etc/traefik/dynamic/tls.yaml`, at start and again whenever the share folder changes
-(the `certdump` service watches it) — inline, because Traefik does not re-read a
-certificate file whose surrounding config is unchanged. Routers match the certificate by
+(the `certdump` service watches it). The certificate goes inline because Traefik does
+not re-read a certificate file whose surrounding config is unchanged. Routers match the certificate by
 SNI. Coturn watches `/ssl` itself and restarts when the certificate changes.
 
 Upgrading from 1.x: on start, 2.0.0 deletes lego's leftovers in `/data` (`acme.json` and

@@ -18,7 +18,7 @@ TURN/STUN server for WebRTC (e.g. remote camera relay).
 
 Uses `host_network: true` so UDP relay ports work on the host.
 
-`boot: manual` by default — the integration turns this add-on on/off (start/stop,
+`boot: manual` is the default. The integration turns this add-on on/off (start/stop,
 `boot=auto`/`manual`) based on the WebRTC panel's "Enable TURN relay" toggle. It is not
 meant to be started by hand in normal operation.
 
@@ -43,7 +43,7 @@ former member's copy from using the relay to reach the home network.
 
 Coturn itself only listens on 3478 and `tls_listening_port` (5349). TURNS-over-443 is
 served by the **Traefik** add-on, which SNI-passthroughs connections for the `t-<core>`
-hostname straight to this add-on's `tls_listening_port` — coturn does not bind host port
+hostname straight to this add-on's `tls_listening_port`. Coturn does not bind host port
 443 directly. See the Traefik add-on's docs.
 
 ## Certificates
@@ -51,7 +51,7 @@ hostname straight to this add-on's `tls_listening_port` — coturn does not bind
 `use_tls` requires `/ssl/<cert_file>` and `/ssl/<key_file>` to exist and cover the
 `turn_domain` SAN. These are written by the Traefik add-on's `certdump` service, not by
 coturn. If they are missing when `use_tls` is set, this add-on logs a warning and starts
-without TLS rather than crash-looping — it will pick up TLS on its next restart once the
+without TLS instead of crash-looping, and picks up TLS on its next restart once the
 cert appears (`certdump` also triggers that restart automatically).
 
 For HTTPS access to Home Assistant, install the **Traefik** add-on from the same repository.

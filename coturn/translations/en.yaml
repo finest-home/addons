@@ -17,7 +17,7 @@ configuration:
     name: Relay max port
   use_tls:
     name: TURN over TLS
-    description: Also listen for TURNS. Requires cert_file/key_file to exist under /ssl (Traefik's certdump writes these once ACME succeeds).
+    description: Also listen for TURNS. Requires cert_file/key_file to exist under /ssl (the Traefik add-on's certdump writes these once the Finest integration has issued the certificate).
   tls_listening_port:
     name: TURNS port
     description: Direct TLS port (5349). TURNS on 443 is reached separately, via the Traefik add-on's SNI passthrough route.
