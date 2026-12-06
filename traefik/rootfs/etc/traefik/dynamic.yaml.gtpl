@@ -1,3 +1,9 @@
+# TLS 1.3 only, so clients get the X25519MLKEM768 post-quantum hybrid.
+# TURNS is passed through untouched, so this does not apply to it.
+tls:
+  options:
+    default:
+      minVersion: VersionTLS13
 {{- if .variables.turn_sni }}
 tcp:
   routers:

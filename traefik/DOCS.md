@@ -24,6 +24,9 @@ HTTPS and TURN.
 - Port 443 is a single Traefik entrypoint. An SNI matching `turn_domains` is passed
   through **encrypted, unterminated** straight to Coturn's TLS listener. Everything else
   is routed as normal HTTPS to Home Assistant.
+- HTTPS is TLS 1.3 only (since 2.1.2), so clients get the post-quantum hybrid key
+  exchange `X25519MLKEM768`. A client that only speaks TLS 1.2 is refused. TURNS
+  passthrough is not affected: Coturn's own TLS settings apply there.
 - The certificate always covers `domains` **and** `turn_domain` (when set). The cert is
   provisioned once and does not depend on whether TURNS routing is currently enabled, so
   flipping the Coturn toggle never triggers a reissue.

@@ -1,5 +1,5 @@
 ---
-version: "2.1.1"
+version: "2.1.2"
 slug: traefik
 name: Traefik SSL proxy
 description: Dual-hostname TLS reverse proxy for Home Assistant, serving the Finest integration's certificate, with TURNS SNI passthrough for Coturn

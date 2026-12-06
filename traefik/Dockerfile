@@ -4,7 +4,7 @@ FROM $BUILD_FROM
 # Pinned to a specific Traefik release, not "latest" —
 # this binary terminates TLS for the whole home and the config schema in this
 # add-on is v3 syntax that does not carry back to v2. Bump deliberately.
-ARG TRAEFIK_VERSION=v3.7.10
+ARG TRAEFIK_VERSION=v3.7.20
 ARG BUILD_ARCH
 
 RUN apk add --no-cache jq inotify-tools curl \
